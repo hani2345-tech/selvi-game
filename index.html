@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORTIS Quiz Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Trebuchet MS', sans-serif;
+    background: linear-gradient(135deg, #17152c, #30215b, #17152c);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: #ffffff;
+    color: #222;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #0006;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 35px;
+    color: #5534a5;
+    letter-spacing: 3px;
+}
+
+.header p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.tag {
+    display: inline-block;
+    background: #eee7ff;
+    color: #6742b5;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+#startScreen, #resultScreen {
+    text-align: center;
+}
+
+#startScreen h2 {
+    font-size: 25px;
+    margin: 20px 0 10px;
+}
+
+.description {
+    color: #777;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .2s;
+}
+
+.main-btn {
+    background: linear-gradient(90deg, #6941c6, #9568ed);
+    color: white;
+    padding: 15px 35px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.main-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 5px 15px #6941c655;
+}
+
+#quizScreen {
+    display: none;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-weight: bold;
+    color: #6542ad;
+}
+
+.progress-bg {
+    height: 10px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+#progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6941c6, #b08aff);
+    transition: .3s;
+}
+
+.question {
+    background: #f5f1ff;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.question small {
+    color: #8059c5;
+    font-weight: bold;
+}
+
+.question h2 {
+    font-size: 22px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    padding: 16px;
+    border: 2px solid #e5e0ef;
+    border-radius: 12px;
+    background: white;
+    color: #333;
+    text-align: left;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.option:hover:not(:disabled) {
+    border-color: #8055cb;
+    background: #f7f2ff;
+}
+
+.option.correct {
+    background: #d9f9e5;
+    border-color: #20a45a;
+    color: #16753e;
+}
+
+.option.wrong {
+    background: #ffe0e0;
+    border-color: #e74c3c;
+    color: #bd2929;
+}
+
+.option:disabled {
+    cursor: default;
+}
+
+#feedback {
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 12px;
+    display: none;
+    line-height: 1.5;
+    font-weight: bold;
+}
+
+#nextBtn {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #6741b8;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#resultScreen {
+    display: none;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6842b7, #a27bed);
+    color: white;
+    margin: 25px auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.score-circle strong {
+    font-size: 42px;
+}
+
+#resultMessage {
+    margin: 15px 0 25px;
+    line-height: 1.6;
+    color: #666;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+@media(max-width:480px) {
+    .container {
+        padding: 20px;
+    }
+    .header h1 {
+        font-size: 29px;
+    }
+    .question h2 {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="tag">✨ INTERACTIVE QUIZ GAME</div>
+        <h1>CORTIS GAME</h1>
+        <p>Test Your CORTIS Knowledge!</p>
+    </div>
+
+    <!-- HALAMAN AWAL -->
+    <div id="startScreen">
+        <h2>🎮 Are You a Real COER?</h2>
+        <p class="description">
+            Siap menguji pengetahuanmu tentang CORTIS?
+            Jawab 10 pertanyaan dan kumpulkan skor tertinggi!
+            <br><br>
+            Setiap jawaban benar mendapatkan 10 poin.
+        </p>
+        <button class="main-btn" onclick="startGame()">
+            START GAME 🚀
+        </button>
+    </div>
+
+    <!-- HALAMAN KUIS -->
+    <div id="quizScreen">
+
+        <div class="info">
+            <span id="questionNumber">Soal 1/10</span>
+            <span id="score">⭐ 0 Poin</span>
+        </div>
+
+        <div class="progress-bg">
+            <div id="progress"></div>
+        </div>
+
+        <div class="question">
+            <small>QUESTION</small>
+            <h2 id="questionText"></h2>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div id="feedback"></div>
+
+        <button id="nextBtn" onclick="nextQuestion()">
+            SOAL BERIKUTNYA →
+        </button>
+
+    </div>
+
+    <!-- HALAMAN HASIL -->
+    <div id="resultScreen">
+        <div style="font-size:55px">🏆</div>
+        <h2>GAME COMPLETED!</h2>
+
+        <div class="score-circle">
+            <strong id="finalScore">0</strong>
+            <span>POINTS</span>
+        </div>
+
+        <h3 id="resultTitle"></h3>
+        <p id="resultMessage"></p>
+
+        <button class="main-btn" onclick="restartGame()">
+            🔄 PLAY AGAIN
+        </button>
+    </div>
+
+    <div class="footer">
+        MADE FOR FUN • CORTIS QUIZ GAME
+    </div>
+
+</div>
+
+<script>
+
+// =================================
+// DATA PERTANYAAN DAN JAWABAN
+// =================================
+
+const questions = [
+{
+    question: "Kapan CORTIS resmi debut?",
+    options: [
+        "16 Agustus 2025",
+        "17 Agustus 2025",
+        "18 Agustus 2025",
+        "19 Agustus 2025"
+    ],
+    answer: 2
+},
+{
+    question: "CORTIS berada di bawah naungan agensi?",
+    options: [
+        "SM Entertainment",
+        "BIGHIT MUSIC",
+        "JYP Entertainment",
+        "YG Entertainment"
+    ],
+    answer: 1
+},
+{
+    question: "Apa judul lagu debut CORTIS?",
+    options: [
+        "GO!",
+        "REDRED",
+        "What You Want",
+        "FaSHioN"
+    ],
+    answer: 2
+},
+{
+    question: "Siapa leader CORTIS?",
+    options: [
+        "James",
+        "Keonho",
+        "Juhoon",
+        "Martin"
+    ],
+    answer: 3
+},
+{
+    question: "Siapa anggota tertua CORTIS?",
+    options: [
+        "Martin",
+        "James",
+        "Juhoon",
+        "Seonghyeon"
+    ],
+    answer: 1
+},
+{
+    question: "Siapa maknae atau anggota termuda CORTIS?",
+    options: [
+        "Keonho",
+        "James",
+        "Martin",
+        "Juhoon"
+    ],
+    answer: 0
+},
+{
+    question: "Berapa jumlah anggota CORTIS?",
+    options: [
+        "4 orang",
+        "5 orang",
+        "6 orang",
+        "7 orang"
+    ],
+    answer: 1
+},
+{
+    question: "Apa nama fandom resmi CORTIS?",
+    options: [
+        "MOA",
+        "ARMY",
+        "COER",
+        "ENGENE"
+    ],
+    answer: 2
+},
+{
+    question: "Apa kepanjangan nama CORTIS?",
+    options: [
+        "COLOR OUTSIDE THE LINES",
+        "COME OUT TO THE SKY",
+        "CREATE OUR TIME",
+        "COLOR OF THE STARS"
+    ],
+    answer: 0
+},
+{
+    question: "Apa judul EP debut CORTIS?",
+    options: [
+        "GREENGREEN",
+        "COLOR OUTSIDE THE LINES",
+        "REDRED",
+        "YOUNG CREATOR CREW"
+    ],
+    answer: 1
+}
+];
+
+// =================================
+// VARIABEL GAME
+// =================================
+
+let currentQuestion = 0;
+let totalScore = 0;
+let answered = false;
+
+// =================================
+// MULAI GAME
+// =================================
+
+function startGame() {
+    currentQuestion = 0;
+    totalScore = 0;
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+
+    showQuestion();
+}
+
+// =================================
+// TAMPILKAN SOAL
+// =================================
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").innerText =
+        `Soal ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("score").innerText =
+        `⭐ ${totalScore} Poin`;
+
+    document.getElementById("progress").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    document.getElementById("questionText").innerText = q.question;
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+
+    const optionsBox = document.getElementById("options");
+    optionsBox.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.innerText =
+            String.fromCharCode(65 + index) + ". " + option;
+
+        button.onclick = () => selectAnswer(index);
+
+        optionsBox.appendChild(button);
+    });
+}
+
+// =================================
+// CEK JAWABAN
+// =================================
+
+function selectAnswer(selected) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".option");
+    const feedback = document.getElementById("feedback");
+
+    buttons.forEach((button, index) => {
+
+        button.disabled = true;
+
+        if (index === q.answer) {
+            button.classList.add("correct");
+        }
+
+        if (index === selected && selected !== q.answer) {
+            button.classList.add("wrong");
+        }
+
+    });
+
+    if (selected === q.answer) {
+
+        totalScore += 10;
+
+        feedback.innerHTML =
+            "🎉 BENAR! Hebat sekali! Kamu mendapatkan 10 poin.";
+
+        feedback.style.background = "#d9f9e5";
+        feedback.style.color = "#16753e";
+
+    } else {
+
+        feedback.innerHTML =
+            "❌ KURANG TEPAT! Jawaban yang benar adalah: " +
+            q.options[q.answer];
+
+        feedback.style.background = "#ffe0e0";
+        feedback.style.color = "#bd2929";
+    }
+
+    feedback.style.display = "block";
+
+    document.getElementById("score").innerText =
+        `⭐ ${totalScore} Poin`;
+
+    const nextBtn = document.getElementById("nextBtn");
+
+    nextBtn.style.display = "block";
+
+    if (currentQuestion === questions.length - 1) {
+        nextBtn.innerText = "LIHAT HASIL AKHIR 🏆";
+    } else {
+        nextBtn.innerText = "SOAL BERIKUTNYA →";
+    }
+}
+
+// =================================
+// SOAL BERIKUTNYA
+// =================================
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+// =================================
+// HASIL AKHIR
+// =================================
+
+function showResult() {
+
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").innerText =
+        totalScore;
+
+    let title = "";
+    let message = "";
+
+    if (totalScore === 100) {
+        title = "🌟 PERFECT COER!";
+        message = "WOW! Kamu benar-benar mengenal CORTIS. Semua jawaban benar!";
+    }
+    else if (totalScore >= 70) {
+        title = "🔥 AMAZING!";
+        message = "Keren! Pengetahuanmu tentang CORTIS sudah sangat bagus!";
+    }
+    else if (totalScore >= 40) {
+        title = "👏 GOOD JOB!";
+        message = "Lumayan! Yuk, pelajari lebih banyak tentang CORTIS!";
+    }
+    else {
+        title = "💪 KEEP LEARNING!";
+        message = "Jangan menyerah! Coba lagi dan raih skor lebih tinggi!";
+    }
+
+    document.getElementById("resultTitle").innerText = title;
+    document.getElementById("resultMessage").innerText = message;
+}
+
+// =================================
+// ULANGI GAME
+// =================================
+
+function restartGame() {
+    startGame();
+}
+
+</script>
+
+</body>
+</html>
